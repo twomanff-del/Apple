@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARUF Mini App</title>
+<style>
+body{
+  font-family:"Segoe UI",sans-serif;
+  margin:0;
+  background:linear-gradient(135deg,#e3f2fd,#ffffff);
+  text-align:center;
+}
+.header{
+  background:linear-gradient(135deg,#1565c0,#1976d2);
+  color:white;
+  padding:20px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.3);
+  border-bottom:2px solid #64b5f6;
+}
+.header h2{margin:0;font-size:24px;}
+.header p{margin:5px 0 0;font-size:14px;}
+#username{font-weight:bold;cursor:pointer;transition:all 0.3s ease;}
+#username:hover{color:#ffeb3b;transform:scale(1.1);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:15px;padding:20px;}
+button{
+  background:linear-gradient(135deg,#2196f3,#1976d2);
+  color:white;
+  border:none;
+  border-radius:15px;
+  padding:20px;
+  font-size:15px;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  box-shadow:0 5px 10px rgba(0,0,0,0.2);
+  height:80px;
+  width:100%;
+}
+button:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 8px 15px rgba(0,0,0,0.3);}
+#taskScreen,#withdrawScreen,#topUsersScreen,#profileScreen,#noticeScreen,#historyScreen{padding:40px;position:relative;}
+.hidden{display:none;}
+.back-btn{position:absolute;top:0;left:0;background:none;border:none;font-size:28px;cursor:pointer;color:#1976d2;padding:8px 12px;}
+.back-btn:hover{color:#0d47a1;transform:scale(1.1);}
+.progress-container{width:80%;background:#ddd;border-radius:20px;margin:20px auto;}
+.progress-bar{width:0%;height:20px;background:linear-gradient(90deg,#2196f3,#1976d2);border-radius:20px;transition:width 0.5s;}
+
+/* Profile card */
+.profile-card{
+  max-width:300px;
+  margin:30px auto;
+  padding:20px;
+  background:white;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+  text-align:left;
+}
+.profile-card h3{text-align:center;margin-bottom:15px;}
+.profile-card p{margin:8px 0;font-size:16px;}
+
+/* History table */
+.history-table{
+  width:90%;
+  margin:20px auto;
+  border-collapse:collapse;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+.history-table th, .history-table td{
+  border:1px solid #ddd;
+  padding:10px;
+  text-align:left;
+}
+.history-table th{
+  background:linear-gradient(135deg,#2196f3,#1976d2);
+  color:white;
+  font-weight:bold;
+}
+.history-container{
+  max-height:400px;
+  overflow-y:auto;
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h2>MARUF</h2>
+<p>Welcome, <span id="username" onclick="showUserInfo()">MARUF</span> <br> Balance: <span id="balance">0</span></p>
+</div>
+
+<!-- Home Screen -->
+<div id="homeScreen" class="grid">
+<button onclick="openTask()">Start Task</button>
+<button onclick="openProfile()">Profile</button>
+<button onclick="openWorkVideo()">Work Video</button>
+<button onclick="openTopUsers()">Top Users</button>
+<button onclick="openWithdraw()">Withdraw</button>
+<button onclick="openHistory()">History</button>
+<button onclick="openNotice()">Notice</button>
+<button onclick="openChannel()">Channel</button>
+<button onclick="openSupport()">Support</button>
+</div>
+
+<!-- Task Screen -->
+<div id="taskScreen" class="hidden">
+<button class="back-btn" onclick="goBack()">⬅️</button>
+<h3>Complete Your Task</h3>
+<p>Impression: <span id="taskProgress">0</span>/10</p>
+<div class="progress-container"><div id="progressBar" class="progress-bar"></div></div>
+<button id="nextBtn" onclick="nextTask()">Visit Now</button>
+<button id="claimBtn" class="hidden" onclick="claimTask()">Claim Task</button>
+</div>
+
+<!-- Withdraw Screen -->
+<div id="withdrawScreen" class="hidden">
+<button class="back-btn" onclick="goBackWithdraw()">⬅️</button>
+<h3>Withdraw</h3>
+<p>Balance: <span id="withdrawBalance">0</span></p>
+<select id="withdrawMethod">
+<option value="Bkash">Bkash</option>
+<option value="Recharge">Recharge</option>
+</select>
+<input type="number" id="withdrawAmount" placeholder="Enter amount (min 500)">
+<button onclick="submitWithdraw()">Submit</button>
+<div id="withdrawStatus"></div>
+</div>
+
+<!-- Top Users Screen -->
+<div id="topUsersScreen" class="hidden">
+<button class="back-btn" onclick="goBackTopUsers()">⬅️</button>
+<h3>Top Users</h3>
+<ul id="topUsersList">
+<li>Alice - 1200 coin</li>
+<li>Bob - 1100 coin</li>
+<li>Charlie - 1000 coin</li>
+</ul>
+</div>
+
+<!-- Profile Screen -->
+<div id="profileScreen" class="hidden">
+<button class="back-btn" onclick="goBackProfile()">⬅️</button>
+<div class="profile-card">
+<h3>User Profile</h3>
+<p><strong>Name:</strong> MARUF</p>
+<p><strong>Current Points:</strong> <span id="profileBalance">0</span></p>
+<p><strong>Conversion Rate:</strong> 10000 points = 15 TK</p>
+</div>
+</div>
+
+<!-- Notice Screen -->
+<div id="noticeScreen" class="hidden">
+<button class="back-btn" onclick="goBackNotice()">⬅️</button>
+<h3>Notice</h3>
+<p>সবাই নিয়ম মেনে কাজ করুন।</p>
+</div>
+
+<!-- History Screen -->
+<div id="historyScreen" class="hidden">
+<button class="back-btn" onclick="goBackHistory()">⬅️</button>
+<h3>Task History</h3>
+<div class="history-container">
+<table class="history-table">
+<thead>
+<tr><th>Task</th><th>Date & Time</th></tr>
+</thead>
+<tbody id="taskHistoryList"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+let balance = parseInt(localStorage.getItem("balance")) || 550;
+let taskCount = parseInt(localStorage.getItem("impression")) || 0;
+let taskHistory = JSON.parse(localStorage.getItem("taskHistory")) || [];
+const TASK_MAX = 10;
+const COIN_PER_VISIT = 50;
+const monetagLink = "https://otieu.com/4/9893175";
+
+// INIT UI
+updateUI();
+document.getElementById("taskProgress").textContent = taskCount;
+document.getElementById("progressBar").style.width = (taskCount/TASK_MAX*100) + "%";
+
+// HOME ↔ TASK
+function openTask(){hideAllScreens();document.getElementById("taskScreen").classList.remove("hidden");}
+function goBack(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+
+// NEXT / VISIT NOW WITH COUNTDOWN
+function nextTask(){
+  if(taskCount < TASK_MAX){
+    window.open(monetagLink,"_blank");
+    const nextBtn = document.getElementById("nextBtn");
+    nextBtn.disabled = true;
+    let countdown = 30;
+    nextBtn.textContent = `Wait ${countdown}s`;
+
+    const timer = setInterval(() => {
+      countdown--;
+      nextBtn.textContent = `Wait ${countdown}s`;
+      if(countdown <= 0){
+        clearInterval(timer);
+        alert("Task Complete Successful!");
+        taskCount++;
+        balance += COIN_PER_VISIT;
+
+        // Save in localStorage
+        localStorage.setItem("balance", balance);
+        localStorage.setItem("impression", taskCount);
+
+        // Save history
+        const timestamp = new Date().toLocaleString();
+        taskHistory.push({task: taskCount, time: timestamp});
+        localStorage.setItem("taskHistory", JSON.stringify(taskHistory));
+
+        // Update UI
+        updateUI();
+        document.getElementById("taskProgress").textContent = taskCount;
+        document.getElementById("progressBar").style.width = (taskCount/TASK_MAX*100) + "%";
+
+        if(taskCount >= TASK_MAX){
+          nextBtn.classList.add("hidden");
+          document.getElementById("claimBtn").classList.remove("hidden");
+        } else {
+          nextBtn.disabled = false;
+          nextBtn.textContent = "Visit Now";
+        }
+      }
+    }, 1000);
+
+  } else {
+    alert("আজকের সব Visit শেষ! Claim Task বাটন ব্যবহার করুন।");
+  }
+}
+
+// CLAIM TASK → Reset
+function claimTask(){
+  alert("Claim Successful! Task reset হচ্ছে।");
+  taskCount = 0;
+  localStorage.setItem("impression", taskCount);
+
+  document.getElementById("taskProgress").textContent = taskCount;
+  document.getElementById("progressBar").style.width = "0%";
+
+  document.getElementById("nextBtn").classList.remove("hidden");
+  document.getElementById("claimBtn").classList.add("hidden");
+  updateUI();
+}
+
+// WITHDRAW
+function openWithdraw(){hideAllScreens();document.getElementById("withdrawScreen").classList.remove("hidden");}
+function goBackWithdraw(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+function submitWithdraw(){
+  const method = document.getElementById("withdrawMethod").value;
+  let amount = parseInt(document.getElementById("withdrawAmount").value);
+  if(isNaN(amount) || amount < 500){
+    alert("Minimum withdraw 500 point করতে হবে!");
+    return;
+  }
+  if(amount > balance){
+    alert("আপনার ব্যালেন্স এর চেয়ে বেশি withdraw করতে পারবেন না!");
+    return;
+  }
+
+  balance -= amount;
+  localStorage.setItem("balance", balance);
+  updateUI();
+  document.getElementById("withdrawStatus").innerHTML = `Withdraw of ${amount} points via ${method} is <strong>Pending</strong>`;
+  document.getElementById("withdrawAmount").value = "";
+}
+
+// TOP USERS
+function openTopUsers(){hideAllScreens();document.getElementById("topUsersScreen").classList.remove("hidden");}
+function goBackTopUsers(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+
+// PROFILE
+function openProfile(){hideAllScreens();document.getElementById("profileScreen").classList.remove("hidden");}
+function goBackProfile(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+
+// NOTICE
+function openNotice(){hideAllScreens();document.getElementById("noticeScreen").classList.remove("hidden");}
+function goBackNotice(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+
+// HISTORY
+function openHistory(){
+  hideAllScreens();
+  document.getElementById("historyScreen").classList.remove("hidden");
+  const tbody = document.getElementById("taskHistoryList");
+  tbody.innerHTML = "";
+  if(taskHistory.length===0){
+    tbody.innerHTML = "<tr><td colspan='2'>No tasks completed yet.</td></tr>";
+  } else {
+    taskHistory.forEach(task => {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td");
+      td1.textContent = "Task " + task.task;
+      const td2 = document.createElement("td");
+      td2.textContent = task.time;
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tbody.appendChild(tr);
+    });
+  }
+}
+function goBackHistory(){hideAllScreens();document.getElementById("homeScreen").classList.remove("hidden");}
+
+// CHANNEL / WORK VIDEO / SUPPORT
+function openChannel(){window.open("https://t.me/earnbd_hmfa","_blank");}
+function openWorkVideo(){window.open("https://youtube.com/shorts/b4u0l86lDhM?feature=shared","_blank");}
+function openSupport(){window.open("https://t.me/maru_m30","_blank");}
+
+// USER INFO
+function showUserInfo(){alert(`User: MARUF\nBalance: ${balance}`);}
+
+// Helper to hide all screens
+function hideAllScreens(){
+  const screens = ["homeScreen","taskScreen","withdrawScreen","topUsersScreen","profileScreen","noticeScreen","historyScreen"];
+  screens.forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+// Update UI
+function updateUI(){
+  document.getElementById("balance").textContent = balance;
+  document.getElementById("profileBalance").textContent = balance;
+  document.getElementById("withdrawBalance").textContent = balance;
+}
+</script>
+
+</body>
+</html>
